@@ -50,7 +50,9 @@
 .mb-suggest { position: absolute; top: calc(100% + 8px); left: 0; right: 0; margin-inline: auto; width: min(26rem, 100%); box-sizing: border-box; padding: 12px 8px; background: var(--bg); border: 1px solid var(--line); border-radius: 24px; box-shadow: 0 16px 40px rgb(0 0 0 / 0.12); animation: fade 150ms; }
 .mb-cap { margin: 0 12px 4px; font-size: 0.8125rem; color: var(--muted); }
 .mb-opt { display: grid; padding: 8px 12px; min-height: 2.75rem; border-radius: 12px; }
-.mb-opt:hover { background: var(--soft); }
+.mb-opt { cursor: pointer; }
+.mb-opt:hover, .mb-opt.is-active { background: var(--soft); }
+.mb-opt.is-active { box-shadow: inset 0 0 0 2px var(--fg); } /* active option, shown without DOM focus */
 .mb-opt span { color: var(--muted); font-size: 0.875rem; }
 .mb-sos { position: relative; z-index: 1; color: var(--muted); }
 .mb-sos strong { color: var(--fg); }

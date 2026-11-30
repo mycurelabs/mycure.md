@@ -12,6 +12,8 @@ export function Directory() {
   const [what, setWhat] = useState("")
   const [suggest, setSuggest] = useState(false)
   const [hmo, setHmo] = useState<string | null>(null)
+  const [active, setActive] = useState(-1)
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
   const [hmoOpen, setHmoOpen] = useState(false)
   const chip = useRef<HTMLDivElement>(null)
 
@@ -43,6 +45,34 @@ export function Directory() {
   const n = tab === "doctors" ? docs.length : cls.length
   const noun = tab === "doctors" ? "doctors" : "clinics"
 
+  const TABS = ["doctors", "clinics"] as const
+  const listOpen = suggest && !what
+  const pick = (label: string) => { setWhat(label); setSuggest(false); setActive(-1) }
+  // Tabs: arrows, Home and End move between tabs with roving tabindex (automatic activation).
+  const onTabKey = (e: React.KeyboardEvent, i: number) => {
+    const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: TABS.length - 1 }[e.key]
+    if (next === undefined) return
+    e.preventDefault()
+    const j = (next + TABS.length) % TABS.length
+    setTab(TABS[j])
+    tabRefs.current[j]?.focus()
+  }
+  // Combobox: ArrowDown/Up move through suggestions, Enter picks, Escape closes and keeps focus in the input.
+  const onComboKey = (e: React.KeyboardEvent) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault()
+      if (!listOpen) { setSuggest(true); setActive(0); return }
+      const d = e.key === "ArrowDown" ? 1 : -1
+      setActive((a) => (a + d + specialties.length) % specialties.length)
+    } else if (e.key === "Enter" && listOpen && active >= 0) {
+      e.preventDefault()
+      pick(specialties[active].label)
+    } else if (e.key === "Escape" && listOpen) {
+      e.preventDefault()
+      setSuggest(false); setActive(-1)
+    }
+  }
+
   return (
     <div className="mb">
       <p className="mb-demo" role="note">
@@ -52,8 +82,8 @@ export function Directory() {
         <h1 className="mb-h1" id="h-find">Find a doctor or clinic</h1>
         <p className="mb-sub">Search by specialty, name or city.</p>
         <div className="mb-tabs" role="tablist" aria-label="Results">
-          {(["doctors", "clinics"] as const).map((t) => (
-            <button key={t} role="tab" type="button" aria-selected={tab === t} aria-controls="find-results" onClick={() => setTab(t)}>
+          {TABS.map((t, i) => (
+            <button key={t} ref={(el) => { tabRefs.current[i] = el }} id={`find-tab-${t}`} role="tab" type="button" aria-selected={tab === t} tabIndex={tab === t ? 0 : -1} aria-controls="find-results" onClick={() => setTab(t)} onKeyDown={(e) => onTabKey(e, i)}>
               {t === "doctors" ? "Doctors" : "Clinics"}
             </button>
           ))}
@@ -68,24 +98,31 @@ export function Directory() {
             <input
               placeholder="Specialty, service or name"
               value={what}
-              aria-expanded={suggest && !what}
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded={listOpen}
               aria-controls="find-suggest"
-              onChange={(e) => setWhat(e.target.value)}
+              aria-activedescendant={listOpen && active >= 0 ? `find-opt-${active}` : undefined}
+              onChange={(e) => { setWhat(e.target.value); setSuggest(true); setActive(-1) }}
+              onKeyDown={onComboKey}
               onFocus={() => setSuggest(true)}
-              onBlur={() => setTimeout(() => setSuggest(false), 150)}
+              onBlur={() => { setSuggest(false); setActive(-1) }}
             />
           </label>
           <button className="mb-go" type="submit" aria-label="Search">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
           </button>
-          {suggest && !what && (
-            <div className="mb-suggest" id="find-suggest" role="listbox" aria-label="Popular specialties">
-              <p className="mb-cap">Popular specialties</p>
-              {specialties.map((s) => (
-                <div key={s.label} role="option" aria-selected={false} className="mb-opt" tabIndex={-1} onMouseDown={() => { setWhat(s.label); setSuggest(false) }}>
-                  <strong>{s.label}</strong><span>{s.n} doctors</span>
-                </div>
-              ))}
+          {listOpen && (
+            <div className="mb-suggest">
+              <p className="mb-cap" id="find-suggest-cap">Popular specialties</p>
+              <div id="find-suggest" role="listbox" aria-labelledby="find-suggest-cap">
+                {specialties.map((s, i) => (
+                  // mousedown keeps focus in the input; click picks.
+                  <div key={s.label} id={`find-opt-${i}`} role="option" aria-selected={i === active} className={`mb-opt${i === active ? " is-active" : ""}`} onMouseDown={(e) => e.preventDefault()} onClick={() => pick(s.label)}>
+                    <strong>{s.label}</strong><span>{s.n} doctors</span>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
         </form>
@@ -95,7 +132,7 @@ export function Directory() {
         <div className="mb-land" aria-hidden="true" />
       </section>
 
-      <section className="mb-results" id="find-results" aria-label="Results">
+      <section className="mb-results" id="find-results" role="tabpanel" aria-labelledby={`find-tab-${tab}`}>
         <p className="vh" aria-live="polite">{n ? `${n} ${noun}` : "No results"}</p>
         {tab === "clinics" && (
           <div className="mb-chips">
