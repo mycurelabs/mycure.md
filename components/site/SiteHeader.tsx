@@ -1,10 +1,11 @@
-import { DEMO, LOGIN, booking, moduleGroups, solutions } from "./nav"
+import { DEMO, LOGIN, booking, find, moduleGroups, solutions } from "./nav"
 
 function Solutions() {
   return (
     <>
       {solutions.map(([href, label]) => <li key={href}><a href={href}>{label}</a></li>)}
       <li><a href={booking[0]}>{booking[1]}</a></li>
+      <li><a href={find[0]}>{find[1]}</a></li>
     </>
   )
 }

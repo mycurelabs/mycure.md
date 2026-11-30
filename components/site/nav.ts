@@ -10,8 +10,9 @@ export const solutions = [
   ["/skin", "Skin and aesthetic clinics"],
 ] as const
 
-// Directory and booking are Phase 1B; linked to the live page as the current site does.
+// The live /booking page stays as it is; the Phase 1B directory and booking pages are at /find.
 export const booking = ["/booking", "Online booking"] as const
+export const find = ["/find", "Find a doctor or clinic"] as const
 
 export const moduleGroups = [
   { id: "front", label: "Front desk", items: [["registration", "Registration"], ["patient-flow", "Patient Flow", "queueing, booking"], ["billing", "Billing and cashier"]] },
