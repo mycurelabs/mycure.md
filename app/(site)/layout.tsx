@@ -26,6 +26,9 @@ const organization = {
   sameAs: ["https://www.facebook.com/mycure.md/", "https://www.instagram.com/mycure.md/", "https://www.linkedin.com/company/mycure"],
 }
 
+// Analytics only on the production deployment; previews never reach live analytics.
+const live = process.env.VERCEL_ENV === "production"
+
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${display.variable} ${text.variable}`}>
@@ -39,9 +42,9 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
         {children}
         <SiteFooter />
         <script dangerouslySetInnerHTML={{ __html: siteBehaviour }} />
-        <GoogleAnalytics />
-        <VercelAnalytics />
-        <SpeedInsights />
+        {live && <GoogleAnalytics />}
+        {live && <VercelAnalytics />}
+        {live && <SpeedInsights />}
       </body>
     </html>
   )

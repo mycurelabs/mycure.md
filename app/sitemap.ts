@@ -1,13 +1,10 @@
 import { MetadataRoute } from "next";
-import pages from "@/content/site/pages.json";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://mycure.md";
   const lastUpdate = new Date();
 
-  const site = Object.keys(pages).filter((r) => r !== "/").map((r) => ({ url: `${baseUrl}${r}`, lastModified: lastUpdate, changeFrequency: "monthly" as const, priority: 0.8 }));
-  const seen = new Set(site.map((s) => s.url));
-  const legacy: MetadataRoute.Sitemap = [
+  return [
     {
       url: baseUrl,
       lastModified: lastUpdate,
@@ -105,5 +102,4 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.3,
     },
   ];
-  return legacy.filter((e) => !seen.has(e.url)).concat(site);
 }

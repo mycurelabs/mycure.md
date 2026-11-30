@@ -90,6 +90,9 @@ export const metadata: Metadata = {
   }
 }
 
+// Analytics only on the production deployment; previews never reach live analytics.
+const live = process.env.VERCEL_ENV === "production"
+
 export default function RootLayout({
   children,
 }: {
@@ -110,7 +113,6 @@ export default function RootLayout({
         </noscript>
       </head>
       <body className={`${inter.variable} ${lora.variable} font-sans`}>
-        <GoogleAnalytics />
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
           <TooltipProvider>
             <ScrollProgress />
@@ -118,8 +120,9 @@ export default function RootLayout({
               <Footer />
           </TooltipProvider>
         </ThemeProvider>
-        <VercelAnalytics />
-        <SpeedInsights />
+        {live && <GoogleAnalytics />}
+        {live && <VercelAnalytics />}
+        {live && <SpeedInsights />}
       </body>
     </html>
   )
