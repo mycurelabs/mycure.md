@@ -12,6 +12,7 @@ const stepOf = (s: State) => (s === "appointment" || s === "time-chosen" ? 1 : s
 export function Booking({ doctor }: { doctor: Doctor }) {
   const dlg = useRef<HTMLDialogElement>(null)
   const [st, setSt] = useState<State>("appointment")
+  const [account, setAccount] = useState<"sign-in" | "create-account">("sign-in")
   const [time, setTime] = useState<string | null>(null)
   const surname = doctor.name.split(" ").at(-1)
   const step = stepOf(st)
@@ -44,7 +45,7 @@ export function Booking({ doctor }: { doctor: Doctor }) {
     prev.current = phase
   }, [phase])
 
-  const back = () => setSt(step === 3 ? "sign-in" : "time-chosen")
+  const back = () => setSt(step === 3 ? account : "time-chosen")
 
   return (
     <>
@@ -97,8 +98,12 @@ export function Booking({ doctor }: { doctor: Doctor }) {
                 )}
               </dl>
               {step === 2 ? (
-                <form onSubmit={(e) => { e.preventDefault(); setSt("visit-details") }}>
-                  <h3 className="mb-h3" ref={head} tabIndex={-1}>Sign in to send your request</h3>
+                <form onSubmit={(e) => { e.preventDefault(); setAccount(st === "create-account" ? "create-account" : "sign-in"); setSt("visit-details") }}>
+                  {st === "create-account" ? (
+                    <h3 className="mb-h3" ref={head} tabIndex={-1}>Create an account to send your request</h3>
+                  ) : (
+                    <h3 className="mb-h3" ref={head} tabIndex={-1}>Sign in to send your request</h3>
+                  )}
                   <p className="mb-muted">New here? Create an account in a minute. You’ll follow the request in My bookings.</p>
                   <div className="mb-seg" role="group" aria-label="Account">
                     <button type="button" aria-pressed={st === "sign-in"} onClick={() => setSt("sign-in")}>Sign in</button>
