@@ -1,5 +1,4 @@
 import {
-  BehaviourScript,
   Block,
   Crumbs,
   DemoCta,
@@ -13,6 +12,7 @@ import {
   TextLink,
   WorthKnowing,
 } from "@/components/site/blocks"
+import { MaestroDiagram } from "@/components/site/MaestroDiagram"
 import { pageMetadata } from "@/components/site/pages"
 
 export const metadata = pageMetadata("/maestro")
@@ -438,12 +438,7 @@ export default function Page() {
           <TextLink href="/pricing">Pricing</TextLink>
         </p>
       </Block>
-
-      <BehaviourScript
-        code={
-          "(function () {\n  var fig = document.querySelector('.mdia');\n  if (!fig) return;\n  var STATES = {\n    connected: { name: 'Connected.', text: 'Staff PCs and tablets open MYCURE from the desktop server over the local network. While the internet is up, the server syncs with the rest of your network.' },\n    down: { name: 'Internet down.', text: 'The site’s internet connection drops. The team keeps registering patients and updating records on the site’s local network.' },\n    reconnected: { name: 'Reconnected.', text: 'Changes sync when the connection returns. If the same entry is changed at the site and elsewhere in your network while the site is disconnected, only the later change is kept.' }\n  };\n  var ORDER = ['connected', 'down', 'reconnected'];\n  var DWELL = 4800;\n  var mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;\n  var isStatic = /[?&]static\\b/.test(location.search);\n  var bar = fig.querySelector('.mdia-bar');\n  var buttons = fig.querySelectorAll('[data-mdia-state]');\n  var toggle = fig.querySelector('.mdia-toggle');\n  var live = fig.querySelector('.mdia-desc');\n  var nameEl = fig.querySelector('.mdia-name');\n  var textEl = fig.querySelector('.mdia-text');\n  var descs = fig.querySelectorAll('desc');\n  var current = 'connected', playing = false, onscreen = true, timer = null, i;\n\n  function motionOK() { return !isStatic && !(mq && mq.matches); }\n\n  function show(key) {\n    var s = STATES[key];\n    current = key;\n    fig.setAttribute('data-state', key);\n    for (i = 0; i < buttons.length; i++) {\n      buttons[i].setAttribute('aria-pressed', String(buttons[i].getAttribute('data-mdia-state') === key));\n    }\n    nameEl.textContent = s.name;\n    textEl.textContent = s.text;\n    for (i = 0; i < descs.length; i++) descs[i].textContent = s.name + ' ' + s.text;\n  }\n\n  function schedule() {\n    clearTimeout(timer);\n    timer = null;\n    if (playing && onscreen && !document.hidden) {\n      timer = setTimeout(function () {\n        show(ORDER[(ORDER.indexOf(current) + 1) % ORDER.length]);\n        schedule();\n      }, DWELL);\n    }\n  }\n\n  function setPlaying(p) {\n    playing = !!p && motionOK();\n    fig.classList.toggle('is-paused', !playing);\n    toggle.textContent = playing ? 'Pause animation' : 'Play animation';\n    // While it advances on its own, stay quiet; announce once the viewer is in control.\n    live.setAttribute('aria-live', playing ? 'off' : 'polite');\n    schedule();\n  }\n\n  function applyMotion() {\n    var ok = motionOK();\n    fig.classList.toggle('is-motion', ok);\n    toggle.hidden = !ok;\n    setPlaying(ok && playing);\n  }\n\n  for (i = 0; i < buttons.length; i++) {\n    buttons[i].addEventListener('click', function () {\n      setPlaying(false);\n      show(this.getAttribute('data-mdia-state'));\n    });\n  }\n  toggle.addEventListener('click', function () { setPlaying(!playing); });\n\n  if (mq) {\n    var onChange = function () { if (!motionOK()) playing = false; applyMotion(); };\n    if (mq.addEventListener) mq.addEventListener('change', onChange);\n    else if (mq.addListener) mq.addListener(onChange);\n  }\n  if ('IntersectionObserver' in window) {\n    new IntersectionObserver(function (entries) {\n      onscreen = entries[entries.length - 1].isIntersecting;\n      fig.classList.toggle('is-offscreen', !onscreen);\n      schedule();\n    }).observe(fig);\n  }\n  document.addEventListener('visibilitychange', schedule);\n\n  bar.hidden = false;\n  show('connected');\n  playing = motionOK();\n  applyMotion();\n})();"
-        }
-      />
+      <MaestroDiagram />
     </InnerLayout>
   )
 }

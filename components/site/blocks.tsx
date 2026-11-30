@@ -114,6 +114,3 @@ export const Placeholder = ({ ratio, children }: { ratio?: string; children: Rea
 export const Reviewed = ({ date, children }: { date: string; children: ReactNode }) => (
   <p className="reviewed">Last reviewed: <time dateTime={date}>{children}</time></p>
 )
-
-/** Page behaviour from the draft (the Maestro diagram), run once after the markup. */
-export const BehaviourScript = ({ code }: { code: string }) => <script dangerouslySetInnerHTML={{ __html: code }} />

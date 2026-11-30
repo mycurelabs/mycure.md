@@ -117,7 +117,7 @@
 .mb-sum dd { margin: 0; }
 .mb-seg { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; margin: 16px 0; background: var(--soft); border-radius: 999px; }
 .mb-seg button { min-height: 2.75rem; border: 0; border-radius: 999px; background: none; cursor: pointer; }
-.mb-seg [aria-selected='true'] { background: var(--bg); color: var(--fg); font-weight: 600; box-shadow: 0 1px 3px rgb(0 0 0 / 0.1); }
+.mb-seg [aria-pressed='true'] { background: var(--bg); color: var(--fg); font-weight: 600; box-shadow: 0 1px 3px rgb(0 0 0 / 0.1); }
 .mb-lbl { display: grid; gap: 6px; margin-top: 14px; font-weight: 500; }
 .mb-split { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .mb-in { min-width: 0; width: 100%; box-sizing: border-box; min-height: 2.75rem; padding: 10px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); font-weight: 400; }
@@ -183,3 +183,12 @@
 .doc-head p { margin: 0; }
 .doc-head { display: grid; grid-template-columns: auto minmax(0, 1fr); width: 100%; justify-self: stretch; }
 @media (max-width: 300px) { .doc-head { grid-template-columns: 1fr; } }
+
+/* Phase 0 rule: #0099CC fails 3:1 on the dialog's cream surfaces, so the dialog uses an ink focus ring. */
+.mb-dialog :focus-visible, .mb-dialog .mb-in:focus-visible { outline-color: var(--fg); }
+.mb-dialog [tabindex="-1"]:focus { outline: none; }
+/* 1.4.10: on short or narrow viewports (200% zoom on a phone) the whole dialog scrolls; header, steps and footer unpin. */
+@media (max-height: 500px), (max-width: 320px) {
+  .mb-dialog[open] { display: block; overflow: auto; max-height: calc(100dvh - 1rem); }
+  .mb-dbody { overflow: visible; }
+}

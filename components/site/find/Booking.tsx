@@ -35,6 +35,15 @@ export function Booking({ doctor }: { doctor: Doctor }) {
     return () => clearTimeout(t)
   }, [st])
 
+  // 2.4.3: each step change moves focus to the new step's heading (not on first open, not within a step).
+  const head = useRef<HTMLHeadingElement>(null)
+  const phase = st === "confirmation" ? 4 : st === "sending" ? 3 : step
+  const prev = useRef(phase)
+  useEffect(() => {
+    if (prev.current !== phase && dlg.current?.open) head.current?.focus()
+    prev.current = phase
+  }, [phase])
+
   const back = () => setSt(step === 3 ? "sign-in" : "time-chosen")
 
   return (
@@ -56,7 +65,7 @@ export function Booking({ doctor }: { doctor: Doctor }) {
         <div className="mb-dbody apple-scroll">
           {step === 1 && (
             <>
-              <h3 className="mb-h3">Clinic</h3>
+              <h3 className="mb-h3" ref={head} tabIndex={-1}>Clinic</h3>
               <div className="mb-radios" role="radiogroup" aria-label="Clinic">
                 <label className="mb-radio"><input type="radio" name="clinic" /><span><strong>MYCURE Demo Branch - QC</strong><span className="mb-muted">120 Tomas Morato Avenue, Quezon City</span></span></label>
                 <label className="mb-radio"><input type="radio" name="clinic" defaultChecked /><span><strong>MYCURE Demo Clinic</strong><span className="mb-muted">1 Ayala Avenue, Makati</span></span></label>
@@ -89,11 +98,11 @@ export function Booking({ doctor }: { doctor: Doctor }) {
               </dl>
               {step === 2 ? (
                 <form onSubmit={(e) => { e.preventDefault(); setSt("visit-details") }}>
-                  <h3 className="mb-h3">Sign in to send your request</h3>
+                  <h3 className="mb-h3" ref={head} tabIndex={-1}>Sign in to send your request</h3>
                   <p className="mb-muted">New here? Create an account in a minute. You’ll follow the request in My bookings.</p>
-                  <div className="mb-seg" role="tablist" aria-label="Account">
-                    <button role="tab" type="button" aria-selected={st === "sign-in"} onClick={() => setSt("sign-in")}>Sign in</button>
-                    <button role="tab" type="button" aria-selected={st === "create-account"} onClick={() => setSt("create-account")}>Create account</button>
+                  <div className="mb-seg" role="group" aria-label="Account">
+                    <button type="button" aria-pressed={st === "sign-in"} onClick={() => setSt("sign-in")}>Sign in</button>
+                    <button type="button" aria-pressed={st === "create-account"} onClick={() => setSt("create-account")}>Create account</button>
                   </div>
                   {st === "create-account" && (
                     <>
@@ -111,6 +120,7 @@ export function Booking({ doctor }: { doctor: Doctor }) {
                 </form>
               ) : (
                 <>
+                  <h3 className="mb-h3" ref={head} tabIndex={-1}>Visit details</h3>
                   <fieldset className="mb-meet">
                     <legend className="mb-h3">How would you like to meet?</legend>
                     <label className="mb-opt2"><input type="radio" name="meet" defaultChecked />In person</label>
@@ -125,7 +135,7 @@ export function Booking({ doctor }: { doctor: Doctor }) {
 
           {st === "confirmation" && (
             <>
-              <div className="mb-done" role="status"><span className="mb-ok" aria-hidden="true">✓</span><h3 className="mb-h2">Request sent</h3><p className="mb-muted">Dr. {surname} will review your request. The answer appears in My bookings.</p></div>
+              <div className="mb-done" role="status"><span className="mb-ok" aria-hidden="true">✓</span><h3 className="mb-h2" ref={head} tabIndex={-1}>Request sent</h3><p className="mb-muted">Dr. {surname} will review your request. The answer appears in My bookings.</p></div>
               <h3 className="mb-h3 mb-split">Your appointment <span className="mb-badge">Pending</span></h3>
               <dl className="mb-sum mb-sum--plain">
                 <div><dt>Service</dt><dd>{doctor.spec} Consultation</dd></div>
