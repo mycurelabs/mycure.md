@@ -443,6 +443,7 @@ section[id], #lab-work, .mods-group[id] { scroll-margin-top: 88px; }
 /* ---------- Reveal ---------- */
 .js-reveal .rv { opacity: 0; transform: translateY(18px); transition: opacity .55s ease, transform .55s ease; }
 .js-reveal .rv.in { opacity: 1; transform: none; }
+@media print { .js-reveal .rv { opacity: 1; transform: none; } }
 
 /* ==========================================================================
    Subpage building blocks (wave 1). Existing tokens only. Homepage does not

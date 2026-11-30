@@ -4,7 +4,8 @@ import { Analytics as VercelAnalytics } from "@vercel/analytics/react"
 import { SpeedInsights } from "@vercel/speed-insights/next"
 import { Analytics as GoogleAnalytics } from "@/components/analytics"
 import { SiteHeader, SiteFooter } from "@/components/site/SiteHeader"
-import { revealSetup, siteBehaviour } from "@/components/site/scripts"
+import { siteBehaviour } from "@/components/site/scripts"
+import { RevealOnScroll } from "@/components/site/RevealOnScroll"
 import "./site.css"
 
 const display = Manrope({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-display" })
@@ -33,7 +34,6 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${display.variable} ${text.variable}`}>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: revealSetup }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organization) }} />
       </head>
       <body>
@@ -42,6 +42,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
         {children}
         <SiteFooter />
         <script dangerouslySetInnerHTML={{ __html: siteBehaviour }} />
+        <RevealOnScroll />
         {live && <GoogleAnalytics />}
         {live && <VercelAnalytics />}
         {live && <SpeedInsights />}
