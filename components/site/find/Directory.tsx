@@ -16,6 +16,8 @@ export function Directory() {
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
   const [hmoOpen, setHmoOpen] = useState(false)
   const chip = useRef<HTMLDivElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const resultsHead = useRef<HTMLHeadingElement>(null)
 
   // ?tab=clinics&hmo=Maxicare&where=Baguio&q=Neurosurgery opens a state directly (review links and screenshots).
   useEffect(() => {
@@ -30,7 +32,11 @@ export function Directory() {
   useEffect(() => {
     if (!hmoOpen) return
     const close = (e: Event) => {
-      if (e instanceof KeyboardEvent ? e.key === "Escape" : !chip.current?.contains(e.target as Node)) setHmoOpen(false)
+      if (e instanceof KeyboardEvent) {
+        if (e.key !== "Escape") return
+        setHmoOpen(false)
+        trigger.current?.focus()
+      } else if (!chip.current?.contains(e.target as Node)) setHmoOpen(false)
     }
     document.addEventListener("click", close)
     document.addEventListener("keydown", close)
@@ -133,24 +139,24 @@ export function Directory() {
       </section>
 
       <section className="mb-results" id="find-results" role="tabpanel" aria-labelledby={`find-tab-${tab}`}>
-        <p className="vh" aria-live="polite">{n ? `${n} ${noun}` : "No results"}</p>
+        <h2 className="vh" ref={resultsHead} tabIndex={-1} aria-live="polite">{n ? `${n} ${n === 1 ? noun.slice(0, -1) : noun}` : "No results"}</h2>
         {tab === "clinics" && (
           <div className="mb-chips">
             <div className="mb-chipwrap" ref={chip}>
-              <button type="button" className={`mb-chip${hmo ? " on" : ""}`} aria-expanded={hmoOpen} aria-controls="find-hmo" onClick={() => setHmoOpen(!hmoOpen)}>
+              <button ref={trigger} type="button" className={`mb-chip${hmo ? " on" : ""}`} aria-expanded={hmoOpen} aria-controls="find-hmo" onClick={() => setHmoOpen(!hmoOpen)}>
                 {hmo ? `HMO: ${hmo}` : "HMO"}
               </button>
               {hmoOpen && (
-                <div className="mb-pop" id="find-hmo" role="listbox" aria-label="HMO">
+                <div className="mb-pop" id="find-hmo" role="group" aria-label="HMO">
                   {hmos.map((h) => (
-                    <button key={h} type="button" role="option" aria-selected={hmo === h} className="mb-popitem" onClick={() => { setHmo(h); setHmoOpen(false) }}>
+                    <button key={h} type="button" aria-pressed={hmo === h} className="mb-popitem" onClick={() => { setHmo(h); setHmoOpen(false); trigger.current?.focus() }}>
                       {h}
                     </button>
                   ))}
                 </div>
               )}
             </div>
-            {hmo && <button type="button" className="mb-link" onClick={() => setHmo(null)}>Clear</button>}
+            {hmo && <button type="button" className="mb-link" onClick={() => { setHmo(null); trigger.current?.focus() }}>Clear</button>}
           </div>
         )}
 
@@ -162,7 +168,7 @@ export function Directory() {
               {what.trim() && ` for “${what.trim()}”`}
             </h2>
             <p>Try another city, or search everywhere.</p>
-            <button className="mb-ghost" type="button" onClick={() => { setWhere(""); setHmo(null) }}>Search everywhere</button>
+            <button className="mb-ghost" type="button" onClick={() => { setWhere(""); setHmo(null); requestAnimationFrame(() => resultsHead.current?.focus()) }}>Search everywhere</button>
           </div>
         ) : tab === "clinics" ? (
           <ul className="mb-grid">
