@@ -1,10 +1,9 @@
 import { ImageResponse } from "next/og"
-import pages from "@/content/site/pages.json"
+import { pageMeta as all } from "@/components/site/page-meta"
 import { ogKey } from "@/components/site/og"
 
 const size = { width: 1200, height: 630 }
 
-const all = pages as Record<string, { title: string }>
 export const dynamicParams = false
 
 export function generateStaticParams() {
