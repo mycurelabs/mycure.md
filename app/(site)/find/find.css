@@ -41,8 +41,9 @@
 .mb-search { position: relative; z-index: 2; display: flex; align-items: center; max-width: 47.5rem; margin: 24px auto 16px; padding: 6px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); box-shadow: 0 6px 20px rgb(0 0 0 / 0.06); text-align: left; }
 .mb-field { flex: 1; min-width: 0; display: grid; padding: 6px 24px; border-radius: 999px; border: 2px solid transparent; }
 .mb-field + .mb-field { border-left: 1px solid var(--line); }
-.mb-field.is-active { border-color: var(--brand-solid); background: var(--soft); }
+.mb-field.is-active, .mb-field:focus-within { border-color: var(--brand-solid); background: var(--soft); }
 .mb-field span { font-size: 0.8125rem; font-weight: 600; }
+.mb-field input:focus-visible { outline: none; } /* the field itself shows focus */
 .mb-field input { min-width: 0; width: 100%; text-overflow: ellipsis; border: 0; background: none; padding: 0; min-height: 1.5rem; outline-offset: 4px; }
 .mb-go { flex: none; width: 3rem; height: 3rem; border-radius: 50%; border: 0; background: var(--brand-solid); display: grid; place-items: center; cursor: pointer; }
 .mb-go svg { width: 1.25rem; fill: none; stroke: var(--on-solid); stroke-width: 2.4; }
@@ -180,3 +181,5 @@
 .doc-head { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
 .doc-head .mb-avatar { width: 6rem; height: 6rem; }
 .doc-head p { margin: 0; }
+.doc-head { display: grid; grid-template-columns: auto minmax(0, 1fr); width: 100%; justify-self: stretch; }
+@media (max-width: 300px) { .doc-head { grid-template-columns: 1fr; } }

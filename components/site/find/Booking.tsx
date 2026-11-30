@@ -25,7 +25,9 @@ export function Booking({ doctor }: { doctor: Doctor }) {
   // ?book=<state> opens the dialog at that step (review links and screenshots).
   useEffect(() => {
     const s = new URLSearchParams(location.search).get("book") as State | null
-    if (s && STATES.includes(s)) open(s)
+    if (!s || !STATES.includes(s)) return
+    const f = requestAnimationFrame(() => open(s))
+    return () => cancelAnimationFrame(f)
   }, [])
   useEffect(() => {
     if (st !== "sending") return

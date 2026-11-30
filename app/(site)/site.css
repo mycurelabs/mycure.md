@@ -695,3 +695,6 @@ body { font-size: clamp(16px, 0.75rem + 0.6vw, 18px); line-height: 1.6; font-fam
   section, .light { background: none !important; }
   main a[href^="http"]::after { content: " (" attr(href) ")"; font-size: .85em; }
 }
+
+/* True 200% on a phone (about 195 css px): the drawer carries the demo CTA, and the hero lines may wrap. */
+@media (max-width: 300px) { .nav .wrap > .cta { display: none; } .hero .display > span, .page-title.pair > span { white-space: normal; } }
